@@ -1,17 +1,17 @@
 package ch.frostnova.java.crypto.examples;
 
 import ch.frostnova.java.crypto.examples.util.ByteSequence;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import javax.crypto.KeyAgreement;
-import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
 import java.security.PublicKey;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * End-2-End encryption using AES and key agreement using ECDSA
@@ -24,24 +24,24 @@ public class EndToEndEncryptionTest {
     @Test
     public void testEndToEndEncryption() throws Exception {
 
-        Party p1 = new Party();
-        Party p2 = new Party();
+        var p1 = new Party();
+        var p2 = new Party();
 
-        byte[] secret1 = p1.generateSecret(p2.getPublicKey());
-        byte[] secret2 = p2.generateSecret(p1.getPublicKey());
+        var secret1 = p1.generateSecret(p2.getPublicKey());
+        var secret2 = p2.generateSecret(p1.getPublicKey());
 
-        SecretKey secretKey1 = new SecretKeySpec(secret1, 0, secret1.length, "AES");
-        SecretKey secretKey2 = new SecretKeySpec(secret2, 0, secret2.length, "AES");
+        var secretKey1 = new SecretKeySpec(secret1, 0, secret1.length, "AES");
+        var secretKey2 = new SecretKeySpec(secret2, 0, secret2.length, "AES");
 
-        String message = "Nobody expects the Spanish Inquisition!";
-        byte[] data = message.getBytes(StandardCharsets.UTF_8);
+        var message = "Nobody expects the Spanish Inquisition!";
+        var data = message.getBytes(StandardCharsets.UTF_8);
 
         // Party 1 sends message to Party 2
-        byte[] encrypted = CryptoUtil.encrypt(secretKey1, data);
+        var encrypted = CryptoUtil.encrypt(secretKey1, data);
 
         // Party 2 decrypts message from Party 1
-        byte[] decrypted = CryptoUtil.decrypt(secretKey2, encrypted);
-        String decryptedMessage = new String(decrypted, StandardCharsets.UTF_8);
+        var decrypted = CryptoUtil.decrypt(secretKey2, encrypted);
+        var decryptedMessage = new String(decrypted, StandardCharsets.UTF_8);
 
         System.out.println("Message: " + message);
         System.out.println("Message Data: " + ByteSequence.toString(data));
@@ -49,8 +49,8 @@ public class EndToEndEncryptionTest {
         System.out.println("Decrypted Data: " + ByteSequence.toString(decrypted));
         System.out.println("Decrypted Message: " + decryptedMessage);
 
-        Assert.assertArrayEquals(data, decrypted);
-        Assert.assertEquals(message, decryptedMessage);
+        assertThat(decrypted).containsExactly(data);
+        assertThat(decryptedMessage).isEqualTo(message);
     }
 
     public static class Party {
@@ -59,7 +59,7 @@ public class EndToEndEncryptionTest {
 
         public Party() throws GeneralSecurityException {
 
-            KeyPairGenerator keyGen = KeyPairGenerator.getInstance("EC");
+            var keyGen = KeyPairGenerator.getInstance("EC");
             keyGen.initialize(256);
             keyPair = keyGen.generateKeyPair();
         }
@@ -69,7 +69,7 @@ public class EndToEndEncryptionTest {
         }
 
         public byte[] generateSecret(PublicKey otherPublicKey) throws GeneralSecurityException {
-            KeyAgreement keyAgreement = KeyAgreement.getInstance("ECDH");
+            var keyAgreement = KeyAgreement.getInstance("ECDH");
             keyAgreement.init(keyPair.getPrivate());
             keyAgreement.doPhase(otherPublicKey, true);
             return keyAgreement.generateSecret();

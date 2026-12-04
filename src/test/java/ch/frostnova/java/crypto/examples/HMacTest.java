@@ -2,12 +2,13 @@ package ch.frostnova.java.crypto.examples;
 
 import ch.frostnova.java.crypto.examples.util.ByteSequence;
 import ch.frostnova.java.crypto.examples.util.RandomUtil;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 import java.security.SecureRandom;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Tests for HMac signatures
@@ -20,25 +21,26 @@ public class HMacTest {
     @Test
     public void testSign() throws Exception {
 
-        byte[] key = new byte[16];
+        var key = new byte[16];
         new SecureRandom().nextBytes(key);
-        byte[] data = RandomUtil.randomData(1, 10000);
+        var data = RandomUtil.randomData(1, 10000);
 
+        var signature1 = sign(key, data);
+        var signature2 = sign(key, data);
 
         System.out.println("Key: " + ByteSequence.toString(key));
         System.out.println("Data: " + ByteSequence.toString(data));
-        System.out.println("Signature: " + ByteSequence.toString(sign(key, data)));
+        System.out.println("Signature: " + ByteSequence.toString(signature1));
 
-
-        Assert.assertArrayEquals(sign(key, data), sign(key, data));
+        assertThat(signature2).containsExactly(signature1);
     }
 
     public static byte[] sign(byte[] key, byte[] data) throws Exception {
-        Mac mac = Mac.getInstance("HmacSHA256");
-        SecretKeySpec secretKey = new SecretKeySpec(key, mac.getAlgorithm());
+        var mac = Mac.getInstance("HmacSHA256");
+        var secretKey = new SecretKeySpec(key, mac.getAlgorithm());
 
         mac.init(secretKey);
-        byte[] signature = mac.doFinal(data);
+        var signature = mac.doFinal(data);
         return signature;
     }
 }

@@ -1,13 +1,13 @@
 package ch.frostnova.java.crypto.examples;
 
 import ch.frostnova.java.crypto.examples.util.RandomUtil;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
-import java.security.PrivateKey;
-import java.security.PublicKey;
+import java.security.spec.NamedParameterSpec;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Tests for signing/verification using asymmetric cryptography
@@ -20,11 +20,11 @@ public class SignatureTest {
     @Test
     public void testSignVerifyRSA() throws Exception {
 
-        KeyPairGenerator keyGen = KeyPairGenerator.getInstance("RSA");
+        var keyGen = KeyPairGenerator.getInstance("RSA");
         keyGen.initialize(2048);
-        KeyPair keyPair = keyGen.generateKeyPair();
+        var keyPair = keyGen.generateKeyPair();
 
-        String signatureSpec = "SHA256withRSA";
+        var signatureSpec = "SHA256withRSA";
 
         testSignVerify(keyPair, signatureSpec);
     }
@@ -32,11 +32,11 @@ public class SignatureTest {
     @Test
     public void testSignVerifyDSA() throws Exception {
 
-        KeyPairGenerator keyGen = KeyPairGenerator.getInstance("DSA");
+        var keyGen = KeyPairGenerator.getInstance("DSA");
         keyGen.initialize(2048);
-        KeyPair keyPair = keyGen.generateKeyPair();
+        var keyPair = keyGen.generateKeyPair();
 
-        String signatureSpec = "SHA256withDSA";
+        var signatureSpec = "SHA256withDSA";
 
         testSignVerify(keyPair, signatureSpec);
     }
@@ -44,23 +44,34 @@ public class SignatureTest {
     @Test
     public void testSignVerifyEC() throws Exception {
 
-        KeyPairGenerator keyGen = KeyPairGenerator.getInstance("EC");
+        var keyGen = KeyPairGenerator.getInstance("EC");
         keyGen.initialize(256);
-        KeyPair keyPair = keyGen.generateKeyPair();
+        var keyPair = keyGen.generateKeyPair();
 
-        String signatureSpec = "SHA256withECDSA";
+        var signatureSpec = "SHA256withECDSA";
+
+        testSignVerify(keyPair, signatureSpec);
+    }
+
+    @Test
+    public void testSignVerifyMLDSA() throws Exception {
+
+        var keyGen = KeyPairGenerator.getInstance("ML-DSA");
+        keyGen.initialize(NamedParameterSpec.ML_DSA_65); // Or ML_DSA_44, ML_DSA_87
+        var keyPair = keyGen.generateKeyPair();
+        var signatureSpec = "ML-DSA";
 
         testSignVerify(keyPair, signatureSpec);
     }
 
     private static void testSignVerify(KeyPair keyPair, String signatureSpec) throws Exception {
 
-        PrivateKey privateKey = keyPair.getPrivate();
-        PublicKey publicKey = keyPair.getPublic();
+        var privateKey = keyPair.getPrivate();
+        var publicKey = keyPair.getPublic();
 
-        byte[] data = RandomUtil.randomData(1, 10000);
-        byte[] signature = CryptoUtil.sign(privateKey, signatureSpec, data);
-        boolean verified = CryptoUtil.verify(publicKey, signatureSpec, data, signature);
-        Assert.assertTrue(verified);
+        var data = RandomUtil.randomData(1, 10000);
+        var signature = CryptoUtil.sign(privateKey, signatureSpec, data);
+        var verified = CryptoUtil.verify(publicKey, signatureSpec, data, signature);
+        assertThat(verified).isTrue();
     }
 }

@@ -21,9 +21,9 @@ public final class RandomUtil {
         Check.required(min, "min", CheckNumber.min(1));
         Check.required(max, "max", CheckNumber.min(min));
 
-        int size = min + (int) ((max - min + 1) * Math.random());
-        byte[] data = new byte[size];
-        ThreadLocalRandom.current().nextBytes(data);
+        var random = ThreadLocalRandom.current();
+        var data = new byte[min + random.nextInt(max - min + 1)];
+        random.nextBytes(data);
         return data;
     }
 }

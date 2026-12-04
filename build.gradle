@@ -1,22 +1,24 @@
-defaultTasks 'clean', 'build'
+plugins {
+    id 'java'
+}
 
-apply plugin: 'java'
+defaultTasks 'clean', 'build'
 
 description = 'Java Cryptography Examples'
 group = 'ch.frostnova'
 version = '1.0.0-SNAPSHOT'
 
-sourceCompatibility = 1.8
-targetCompatibility = 1.8
-
-repositories {
-    jcenter()
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
 }
 
-jar { duplicatesStrategy = 'exclude' }
+repositories {
+    mavenCentral()
+}
 
-compileJava.options.encoding = 'UTF-8'
-tasks.withType(JavaCompile) {
+tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
 
@@ -24,6 +26,7 @@ def dateTimeFormat = java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH
 def buildDate = java.time.LocalDateTime.now()
 
 jar {
+    duplicatesStrategy = 'exclude'
     manifest {
         attributes(
                 "Name": project.name,
@@ -34,33 +37,25 @@ jar {
 }
 
 ext {
-    junitVersion = '4.12'
-    mockitoVersion = '2.23.4'
-    slf4jVersion = '1.7.25'
-    logbackVersion = '1.2.3'
+    junitVersion = '6.1.3'
+    assertjVersion = '3.27.7'
     checkVersion = '1.0.0'
 
     libs = [
-            testbase   : [
-                    "junit:junit:${junitVersion}",
-                    "org.mockito:mockito-core:${mockitoVersion}"
-            ],
-            loggingAPI : [
-                    "org.slf4j:slf4j-api:${slf4jVersion}"
-            ],
-            loggingImpl: [
-                    "org.slf4j:jcl-over-slf4j:${slf4jVersion}",
-                    "org.slf4j:jul-to-slf4j:${slf4jVersion}",
-                    "ch.qos.logback:logback-classic:${logbackVersion}"
-            ],
-			check: "ch.frostnova:check:${checkVersion}"
+            testbase: "org.junit.jupiter:junit-jupiter:${junitVersion}",
+            check   : "ch.frostnova:check:${checkVersion}"
     ]
 }
 
 dependencies {
-    compile libs.loggingAPI
-    compile libs.loggingImpl
-    compile libs.check
+    implementation libs.check
 
-    testCompile libs.testbase
+    testImplementation platform("org.junit:junit-bom:${junitVersion}")
+    testImplementation libs.testbase
+    testImplementation "org.assertj:assertj-core:${assertjVersion}"
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+}
+
+test {
+    useJUnitPlatform()
 }

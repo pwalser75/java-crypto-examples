@@ -1,14 +1,15 @@
 package ch.frostnova.java.crypto.examples;
 
 import ch.frostnova.java.crypto.examples.util.ByteSequence;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import javax.crypto.KeyAgreement;
 import java.security.GeneralSecurityException;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
 import java.security.PublicKey;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Key agreement using ECDSA
@@ -21,15 +22,15 @@ public class KeyAgreementTest {
     @Test
     public void testKeyAgreement() throws Exception {
 
-        Party p1 = new Party();
-        Party p2 = new Party();
+        var p1 = new Party();
+        var p2 = new Party();
 
-        byte[] secret1 = p1.generateSecret(p2.getPublicKey());
-        byte[] secret2 = p2.generateSecret(p1.getPublicKey());
+        var secret1 = p1.generateSecret(p2.getPublicKey());
+        var secret2 = p2.generateSecret(p1.getPublicKey());
 
         System.out.println("Secret 1: " + ByteSequence.toString(secret1));
         System.out.println("Secret 2: " + ByteSequence.toString(secret2));
-        Assert.assertArrayEquals(secret1, secret2);
+        assertThat(secret2).containsExactly(secret1);
     }
 
     public static class Party {
@@ -38,7 +39,7 @@ public class KeyAgreementTest {
 
         public Party() throws GeneralSecurityException {
 
-            KeyPairGenerator keyGen = KeyPairGenerator.getInstance("EC");
+            var keyGen = KeyPairGenerator.getInstance("EC");
             keyGen.initialize(256);
             keyPair = keyGen.generateKeyPair();
         }
@@ -48,7 +49,7 @@ public class KeyAgreementTest {
         }
 
         public byte[] generateSecret(PublicKey otherPublicKey) throws GeneralSecurityException {
-            KeyAgreement keyAgreement = KeyAgreement.getInstance("ECDH");
+            var keyAgreement = KeyAgreement.getInstance("ECDH");
             keyAgreement.init(keyPair.getPrivate());
             keyAgreement.doPhase(otherPublicKey, true);
             return keyAgreement.generateSecret();
